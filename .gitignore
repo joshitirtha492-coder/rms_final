@@ -1,0 +1,21 @@
+DEV_LOGINS.md
+backend/.env
+backend/vendor/
+backend/public/app/
+frontend/node_modules/
+.claude/
+dev-otp.php
+backend/database/seeders/DevSeeder.php
+
+# Builds, logs and OS junk
+frontend/dist/
+*.log
+.DS_Store
+Thumbs.db
+# Database dumps / exports never go to git (may hold patient data)
+*.sql
+*.sql.gz
+
+# Database reference and its generator (kept local, not pushed)
+docs/DATABASE.md
+docs/generate-database-doc.php

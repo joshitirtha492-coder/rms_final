@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { font-size: 14.5px; }
+  body { @apply min-h-screen; }
+}
+
+@layer components {
+  .card { @apply bg-white rounded-2xl border border-slate-200/70 shadow-soft; }
+  .card-pad { @apply p-5 md:p-6; }
+  .page-title { @apply text-xl md:text-2xl font-semibold text-slate-900 tracking-tight; }
+  .page-sub { @apply text-sm text-slate-500 mt-1; }
+  .field-label { @apply block text-[13px] font-medium text-slate-600 mb-1.5; }
+  .field-error { @apply text-xs text-rose-600 mt-1; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
+  .section-title { @apply text-sm font-semibold text-slate-800 flex items-center gap-2; }
+}
+
+.p-inputtext, .p-select, .p-datepicker, .p-inputnumber, .p-textarea, .p-password { width: 100%; }
+.p-password-input { width: 100%; }
+.p-datatable .p-datatable-thead > tr > th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; background: #f8fafc; }
+.fade-enter-active, .fade-leave-active { transition: opacity .18s ease, transform .18s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(4px); }
+
+/* Hide scrollbar on sidebar navigation while keeping scroll */
+aside nav::-webkit-scrollbar, aside::-webkit-scrollbar { display: none; }
+aside nav, aside { -ms-overflow-style: none; scrollbar-width: none; }
