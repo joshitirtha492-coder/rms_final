@@ -56,6 +56,7 @@
               <span v-if="a.username && a.email">· </span>{{ a.email || '' }} · last sign-in {{ a.last_login_at ? dateTime(a.last_login_at) : 'never' }}
             </div></div>
           <Tag v-if="a.two_factor_confirmed_at || a.fixed_code_set" severity="success" value="2FA" />
+          <Button label="Details" icon="pi pi-info-circle" size="small" severity="info" outlined @click="openAdminDetails(a)" />
           <Button label="Edit login" icon="pi pi-pencil" size="small" severity="secondary" outlined @click="openEditAdmin(a)" />
           <Button label="Set 2FA code" size="small" severity="secondary" text @click="openOtp(a)" />
           <Button label="Reset sign-in" size="small" severity="secondary" text @click="openReset(a)" />
@@ -144,6 +145,46 @@
           </div>
         </div>
       </form>
+    </Dialog>
+
+    <Dialog v-model:visible="showAdminDetails" modal :header="`Admin login details — ${detailsUser?.name || ''}`" :style="{ width: '480px' }" :breakpoints="{ '540px': '95vw' }">
+      <div v-if="detailsUser" class="space-y-4">
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5 text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500">Name</span>
+            <span class="font-semibold text-slate-900">{{ detailsUser.name }} <span class="text-xs font-normal text-slate-400">({{ detailsUser.staff_code || '—' }})</span></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500">Username</span>
+            <div class="flex items-center gap-2">
+              <code class="font-mono font-semibold text-slate-900">{{ detailsUser.username || '—' }}</code>
+              <Button v-if="detailsUser.username" icon="pi pi-copy" text rounded size="small" @click="copyCreds(detailsUser.username, '', '', '')" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500">Email</span>
+            <span class="font-mono text-slate-800">{{ detailsUser.email || '—' }}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500">Password</span>
+            <span class="text-xs text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded">Encrypted (hidden — use Edit login to reset)</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500">2FA / 6-digit Code</span>
+            <Tag v-if="detailsUser.fixed_code_set" severity="success" value="Permanent code set (hashed)" />
+            <Tag v-else-if="detailsUser.two_factor_confirmed_at" severity="info" value="Authenticator app enabled" />
+            <Tag v-else severity="warn" value="Not set" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500">Last sign-in</span>
+            <span class="text-slate-700">{{ detailsUser.last_login_at ? dateTime(detailsUser.last_login_at) : 'Never' }}</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-end gap-2">
+          <Button label="Set 2FA code" icon="pi pi-shield" size="small" severity="secondary" outlined @click="showAdminDetails = false; openOtp(detailsUser)" />
+          <Button label="Edit login / Reset password" icon="pi pi-pencil" size="small" @click="showAdminDetails = false; openEditAdmin(detailsUser)" />
+        </div>
+      </div>
     </Dialog>
 
     <Dialog v-model:visible="showEditAdmin" modal :header="`Edit login — ${adminTarget?.name || ''}`" :style="{ width: '620px' }" :breakpoints="{ '660px': '95vw' }">
@@ -287,6 +328,8 @@ const deleteRehab = async () => {
     busy.value = false
   }
 }
+const showAdminDetails = ref(false); const detailsUser = ref(null)
+const openAdminDetails = (a) => { detailsUser.value = a; showAdminDetails.value = true }
 const showEditAdmin = ref(false); const adminTarget = ref(null)
 const adminForm = reactive({ username: '', email: '', password: '', password_confirmation: '', fixed_otp: '', must_change_password: false })
 const showUpdatedCreds = ref(false); const updatedCreds = ref(null)

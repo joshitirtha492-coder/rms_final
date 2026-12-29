@@ -118,7 +118,7 @@ class StaffController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:150'],
             'email' => ['required', 'email', 'max:160', Rule::unique('users', 'email')->ignore($user?->id)],
-            'phone' => ['required', 'string', 'max:40'],
+            'phone' => ['nullable', 'string', 'max:40'],
             'designation' => ['required', 'string', 'max:120'],
             'joining_date' => ['required', 'date', 'before_or_equal:today'],
             'clean_date' => ['nullable', 'date', 'before_or_equal:today'],

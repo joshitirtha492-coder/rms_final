@@ -17,8 +17,10 @@
         <div v-else class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div v-for="data in rows" :key="data.id" class="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col gap-3 hover:border-teal-300 hover:shadow-md transition">
             <div class="flex items-start gap-3">
-              <img v-if="data.photo_url" :src="data.photo_url" :alt="`Photo of ${data.name}`" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0" loading="lazy" />
-              <div v-else class="w-16 h-16 rounded-xl bg-teal-50 text-teal-700 grid place-items-center text-lg font-bold shrink-0">{{ initials(data.name) }}</div>
+              <button type="button" class="shrink-0 focus:outline-none" :aria-label="`Open profile of ${data.name}`" @click="openProfile(data)">
+                <img v-if="data.photo_url" :key="data.photo_url" :src="data.photo_url" :alt="`Photo of ${data.name}`" class="w-16 h-20 rounded-xl object-cover border border-slate-200 hover:border-teal-400 transition" loading="lazy" />
+                <div v-else class="w-16 h-20 rounded-xl bg-teal-50 text-teal-700 grid place-items-center text-lg font-bold">{{ initials(data.name) }}</div>
+              </button>
               <div class="min-w-0 flex-1">
                 <button type="button" class="text-left font-semibold text-slate-900 hover:text-teal-700 truncate block w-full" @click="openProfile(data)">{{ data.name }}</button>
                 <div class="text-xs font-medium text-teal-700 mt-0.5">{{ data.designation || 'Staff Member' }}</div>
@@ -115,7 +117,7 @@
       <div v-else-if="profile" class="space-y-6">
         <div class="flex flex-wrap gap-5 items-start">
           <div class="w-28 h-32 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden grid place-items-center shrink-0">
-            <img v-if="profile.photo_url" :src="profile.photo_url" :alt="`Photo of ${profile.name}`" class="w-full h-full object-cover" />
+            <img v-if="profile.photo_url" :key="profile.photo_url" :src="profile.photo_url" :alt="`Photo of ${profile.name}`" class="w-full h-full object-cover" />
             <i v-else class="pi pi-user text-4xl text-slate-300" />
           </div>
           <div class="flex-1 min-w-[220px]">
@@ -220,9 +222,9 @@ function openForm(s = null) {
   newDocs.identity = []; newDocs.certificate = []
   Object.keys(form).forEach((k) => delete form[k])
   Object.assign(form, s
-    ? { name: s.name, email: s.email, phone: s.phone || '', designation: s.designation || '', joining_date: s.joining_date || '', role: s.roles[0] || null, is_active: s.is_active,
+    ? { name: s.name, email: s.email, phone: s.phone || '', designation: s.designation || '', joining_date: s.joining_date || '', clean_date: s.clean_date || '', role: s.roles[0] || null, is_active: s.is_active,
         province: s.province || null, district: s.district || null, local_level_code: s.local_level_code || null, ward_number: s.ward_number ? Number(s.ward_number) : null, tole: s.tole || '' }
-    : { name: '', email: '', phone: '', designation: '', joining_date: '', role: null, password: '', password_confirmation: '', is_active: true, ...blankAddress })
+    : { name: '', email: '', phone: '', designation: '', joining_date: '', clean_date: '', role: null, password: '', password_confirmation: '', is_active: true, ...blankAddress })
   docs.value = []
   if (s) loadDocs(s.id)
   show.value = true
@@ -246,14 +248,15 @@ async function save() {
     toast.add({ severity: 'success', summary: 'Saved', detail: r.message, life: 4000 })
   } catch (e) {
     errors.value = e.errors || {}
-    if (!Object.keys(errors.value).length) toast.add({ severity: 'error', summary: 'Not saved', detail: e.message, life: 5000 })
+    const firstErr = Object.values(errors.value)[0]
+    toast.add({ severity: 'error', summary: 'Not saved', detail: (Array.isArray(firstErr) ? firstErr[0] : firstErr) || e.message, life: 5000 })
     busy.value = false
     return
   }
   // Account is saved; photo and files follow. Failures here are reported but do not undo the account.
   const problems = []
   try {
-    if (photoFile.value) { const f = new FormData(); f.append('photo', photoFile.value); await http.post(`/staff/${saved.id}/photo`, f) }
+    if (photoFile.value) { const f = new FormData(); f.append('photo', photoFile.value); await http.post(`/staff/${saved.id}/photo`, f, { headers: { 'Content-Type': 'multipart/form-data' } }) }
     else if (photoRemoved.value && editing.value?.photo_url) await http.delete(`/staff/${saved.id}/photo`)
   } catch (e) { problems.push('Photo: ' + (Object.values(e.errors || {})[0]?.[0] || e.message)) }
   if (!editing.value) {

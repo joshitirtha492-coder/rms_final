@@ -34,7 +34,10 @@ class AuthService
 
         $id = strtolower(trim($email));
         $user = User::query()->with('rehab')
-            ->where(fn ($q) => $q->whereRaw('LOWER(email) = ?', [$id])->orWhereRaw('LOWER(username) = ?', [$id]))
+          ->where(fn ($q) => $q
+    ->whereRaw('LOWER(email) = ?', [$id])
+    ->orWhereRaw('LOWER(staff_code) = ?', [$id])
+)
             ->first();
         if (! $user) {
             Hash::check($password, self::$dummyHash ??= Hash::make('timing-equaliser')); // equalise timing

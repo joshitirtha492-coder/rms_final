@@ -22,7 +22,7 @@
             <Field label="Full name *" :error="errors.full_name" class="sm:col-span-2"><InputText v-model="form.full_name" aria-label="Full name" /></Field>
             <Field label="Phone number *" :error="errors.phone"><InputText v-model="form.phone" inputmode="tel" aria-label="Phone number" /></Field>
             <Field label="Email address" :error="errors.email"><InputText v-model="form.email" type="email" aria-label="Email address" /></Field>
-            <Field label="Date of birth (BS)" :error="errors.dob_bs" :hint="dobHint"><InputText v-model="form.dob_bs" placeholder="YYYY-MM-DD (e.g. 2055-05-12)" aria-label="Date of birth in BS" @blur="normalizeDob" /></Field>
+            <Field label="Date of birth (BS)" :error="errors.dob_bs" :hint="dobHint"><BsDateInput v-model="form.dob_bs" valueFormat="bs" placeholder="YYYY-MM-DD (e.g. 2055-05-12)" aria-label="Date of birth in BS" /></Field>
             <Field label="Age *" :error="errors.age"><InputNumber v-model="form.age" :min="0" :max="120" inputId="age" /></Field>
             <Field label="Gender *" :error="errors.gender" class="sm:col-span-2"><SelectButton v-model="form.gender" :options="genders" optionLabel="l" optionValue="v" :allowEmpty="false" aria-label="Gender" /></Field>
             <Field label="Blood group" :error="errors.blood_group"><Select v-model="form.blood_group" :options="bloodGroups" showClear placeholder="—" aria-label="Blood group" /></Field>
