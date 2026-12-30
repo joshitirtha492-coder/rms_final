@@ -28,3 +28,4 @@ First-time setup on a new machine: `composer install`, `php artisan key:generate
 ## Production build
 
 `npx vite build` in `frontend/` writes to `backend/public/app`, served by Laravel at `/app/`.
+# rms_pushpa
