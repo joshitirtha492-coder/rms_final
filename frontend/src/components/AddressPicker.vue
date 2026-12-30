@@ -4,7 +4,7 @@
     <Field label="District"><Select v-model="model[k('district')]" :options="districts" placeholder="District" filter showClear :disabled="!model[k('province')]" @change="clearFrom('local_level_code')" /></Field>
     <Field label="Local level"><Select v-model="model[k('local_level_code')]" :options="locals" optionLabel="name" optionValue="code" placeholder="Municipality" filter showClear :disabled="!model[k('district')]" @change="clearFrom('ward_number')" /></Field>
     <Field label="Ward"><Select v-model="model[k('ward_number')]" :options="wards" placeholder="Ward" :disabled="!model[k('local_level_code')]" /></Field>
-    <Field label="Tole / village"><InputText v-model="model[k('tole')]" placeholder="Tole" /></Field>
+    <Field label="Tole / village"><InputText v-model="model[k('tole')]" placeholder="Tole" :name="k('tole') + '_field'" autocomplete="new-password" /></Field>
     <p v-if="error" class="field-error sm:col-span-2 lg:col-span-5 -mt-1">{{ Array.isArray(error) ? error[0] : error }}</p>
   </div>
 </template>

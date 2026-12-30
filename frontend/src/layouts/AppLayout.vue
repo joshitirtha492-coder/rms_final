@@ -147,6 +147,7 @@ const menu = computed(() => {
     ] },
     { title: 'Administration', items: [
       { to: '/staff', label: 'Staff', icon: 'pi-id-card', perm: ['staff.manage'] },
+      { to: '/shareholders', label: 'Shareholders', icon: 'pi-chart-pie', perm: ['staff.manage'] },
       { to: '/roles', label: 'Roles & permissions', icon: 'pi-shield', perm: ['roles.manage'] },
       { to: '/settings', label: 'Settings', icon: 'pi-cog', perm: ['settings.manage'] },
       { to: '/audit', label: 'Audit log', icon: 'pi-list', perm: ['audit.view'] },

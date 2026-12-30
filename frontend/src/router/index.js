@@ -48,6 +48,7 @@ const routes = [
       rehab('accounts/:id', 'account', () => import('@/views/finance/AccountsView.vue'), ['accounts.view', 'accounts.manage']),
       rehab('expenses', 'expenses', () => import('@/views/finance/ExpensesView.vue'), ['expenses.view', 'expenses.manage']),
       rehab('staff', 'staff', () => import('@/views/rehab/StaffView.vue'), ['staff.manage']),
+      rehab('shareholders', 'shareholders', () => import('@/views/rehab/ShareholdersView.vue'), ['staff.manage']),
       rehab('roles', 'roles', () => import('@/views/rehab/RolesView.vue'), ['roles.manage']),
       rehab('settings', 'settings', () => import('@/views/rehab/SettingsView.vue'), ['settings.manage']),
       rehab('audit', 'audit', () => import('@/views/rehab/AuditView.vue'), ['audit.view']),

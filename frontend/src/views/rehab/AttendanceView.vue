@@ -76,7 +76,7 @@
         <div class="no-print flex flex-wrap items-center gap-2">
           <Select v-model="selectedBsMonth" :options="monthFilterOptions" optionLabel="label" optionValue="value" placeholder="All Months (BS)" showClear class="w-48" aria-label="Filter by BS month" />
           <span class="text-xs text-slate-400">{{ filteredRows.length }} entr{{ filteredRows.length === 1 ? 'y' : 'ies' }}</span>
-          <Button label="Download PDF" icon="pi pi-file-pdf" size="small" severity="secondary" outlined :disabled="!filteredRows.length" @click="printPdf" />
+          <PdfExportButton endpoint="/attendance/pdf" title="Attendance Report" filename="attendance-report" />
         </div>
       </div>
       <DataTable :value="filteredRows" :loading="loading" rowHover paginator :rows="35" :alwaysShowPaginator="false" class="attendance-print-table text-xs">
@@ -125,6 +125,7 @@ import Select from 'primevue/select'
 import BsDateInput from '@/components/BsDateInput.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import Field from '@/components/Field.vue'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import { useAuth } from '@/stores/auth'
 import http from '@/api/http'
 import { adToBs, date, today } from '@/utils/format'

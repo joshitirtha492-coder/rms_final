@@ -36,7 +36,7 @@
         </div>
         <div class="no-print flex flex-wrap items-center gap-2">
           <Select v-model="selectedBsMonth" :options="monthFilterOptions" optionLabel="label" optionValue="value" placeholder="All Months (BS)" showClear class="w-48" />
-          <Button label="Download PDF" icon="pi pi-file-pdf" size="small" severity="secondary" outlined :disabled="!filteredRows.length" @click="printPdf" />
+          <PdfExportButton endpoint="/credit-expenses/pdf" title="Credit Expenses" filename="credit-expenses" />
         </div>
       </div>
       <DataTable :value="filteredRows" :loading="loading" rowHover paginator :rows="30" :alwaysShowPaginator="false" class="text-xs">
@@ -62,6 +62,7 @@ import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import EmptyState from '@/components/EmptyState.vue'
 import Field from '@/components/Field.vue'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import http from '@/api/http'
 import { adToBs, dateTime, npr } from '@/utils/format'
 

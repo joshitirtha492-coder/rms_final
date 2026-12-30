@@ -1,5 +1,19 @@
 <template>
   <div class="space-y-6">
+    <div v-if="auth.can('staff.manage')" class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 gap-1">
+      <router-link
+        to="/staff"
+        class="px-4 py-1.5 rounded-lg text-sm font-medium transition-colors bg-white text-teal-700 shadow-sm"
+      >
+        <i class="pi pi-id-card mr-1.5 text-xs" />Staff
+      </router-link>
+      <router-link
+        to="/shareholders"
+        class="px-4 py-1.5 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:text-slate-900"
+      >
+        <i class="pi pi-chart-pie mr-1.5 text-xs" />Shareholders
+      </router-link>
+    </div>
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div><h1 class="page-title">Staff</h1><p class="page-sub">Each person signs in with their own email and only sees what their role allows.</p></div>
       <Button v-if="auth.can('staff.manage')" label="Add staff" icon="pi pi-user-plus" @click="openForm()" />
@@ -52,7 +66,7 @@
 
     <!-- Create / edit -->
     <Dialog v-model:visible="show" modal :header="editing ? `Edit staff profile: ${editing.name}` : 'Register new staff'" :style="{ width: '860px' }" :breakpoints="{ '900px': '96vw' }">
-      <form class="space-y-6" @submit.prevent="save">
+      <form class="space-y-6" autocomplete="off" @submit.prevent="save">
         <section class="grid md:grid-cols-[auto_1fr] gap-6">
           <div>
             <label class="field-label">Passport-size photo</label>
@@ -63,12 +77,11 @@
             <Field label="Staff ID" :hint="editing ? '' : 'Assigned automatically when the account is created.'">
               <InputText :modelValue="editing ? editing.staff_code : 'Auto-generated'" disabled aria-label="Staff ID" />
             </Field>
-            <Field label="Full name *" :error="errors.name"><InputText v-model="form.name" aria-label="Full name" /></Field>
-            <Field label="Contact number *" :error="errors.phone"><InputText v-model="form.phone" aria-label="Contact number" inputmode="tel" /></Field>
-            <Field label="Email (login) *" :error="errors.email" hint="Used to sign in and for notifications."><InputText v-model="form.email" type="email" aria-label="Email" /></Field>
+            <Field label="Full name *" :error="errors.name"><InputText v-model="form.name" name="staff_full_name" autocomplete="off" aria-label="Full name" /></Field>
+            <Field label="Contact number *" :error="errors.phone"><InputText v-model="form.phone" name="staff_phone" autocomplete="off" aria-label="Contact number" inputmode="tel" /></Field>
+            <Field label="Designation *" :error="errors.designation"><InputText v-model="form.designation" name="staff_designation" autocomplete="off" placeholder="Counselor, Accountant…" aria-label="Designation" /></Field>
             <Field label="Joining date (BS) *" :error="errors.joining_date"><BsDateInput v-model="form.joining_date" aria-label="Joining date" /></Field>
             <Field label="Clean date (BS)" :error="errors.clean_date"><BsDateInput v-model="form.clean_date" aria-label="Clean date" /></Field>
-            <Field label="Designation *" :error="errors.designation"><InputText v-model="form.designation" placeholder="Counselor, Accountant…" aria-label="Designation" /></Field>
           </div>
         </section>
 
@@ -78,18 +91,25 @@
         </section>
 
         <section class="grid sm:grid-cols-2 gap-4">
-          <div class="sm:col-span-2 section-title"><i class="pi pi-shield text-teal-600" /> Access</div>
+          <div class="sm:col-span-2 section-title"><i class="pi pi-shield text-teal-600" /> Access &amp; Login Credentials</div>
           <Field label="Role *" :error="errors.role" hint="Controls which sections they can open.">
             <Select v-model="form.role" :options="roles" optionLabel="name" optionValue="name" placeholder="Choose a role" aria-label="Role" :loading="!rolesLoaded" />
           </Field>
-          <div v-if="editing" class="flex items-end pb-2">
+          <Field label="Email (login) *" :error="errors.email" hint="Used to sign in and for notifications.">
+            <InputText v-model="form.email" type="email" name="new_staff_login_email" autocomplete="off" aria-label="Email" placeholder="staff@example.com" />
+          </Field>
+          <template v-if="!editing">
+            <Field label="Temporary password *" :error="errors.password" hint="They must change it at first sign-in.">
+              <Password v-model="form.password" toggleMask inputId="staff-pw" :inputProps="{ autocomplete: 'new-password', name: 'new_staff_temp_pw' }" />
+            </Field>
+            <Field label="Confirm password *">
+              <Password v-model="form.password_confirmation" :feedback="false" toggleMask inputId="staff-pw2" :inputProps="{ autocomplete: 'new-password', name: 'new_staff_temp_pw2' }" />
+            </Field>
+          </template>
+          <div v-if="editing" class="flex items-end pb-2 sm:col-span-2">
             <label class="flex items-center gap-2 text-sm"><ToggleSwitch v-model="form.is_active" inputId="staff-active" /> Account active (inactive accounts cannot sign in)</label>
           </div>
           <p v-if="errors.is_active" class="field-error sm:col-span-2">{{ errors.is_active[0] }}</p>
-          <template v-if="!editing">
-            <Field label="Temporary password *" :error="errors.password" hint="They must change it at first sign-in."><Password v-model="form.password" toggleMask inputId="staff-pw" /></Field>
-            <Field label="Confirm password *"><Password v-model="form.password_confirmation" :feedback="false" toggleMask inputId="staff-pw2" /></Field>
-          </template>
         </section>
 
         <section>

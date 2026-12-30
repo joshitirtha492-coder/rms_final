@@ -7,12 +7,14 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\PatientController;
+use App\Http\Controllers\Api\PdfReportController;
 use App\Http\Controllers\Api\Platform\RehabController;
 use App\Http\Controllers\Api\Platform\DirectoryController as PlatformDirectoryController;
 use App\Http\Controllers\Api\Platform\MailSettingsController as PlatformMailSettingsController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SettingsController;
+use App\Http\Controllers\Api\ShareholderController;
 use App\Http\Controllers\Api\StaffController;
 use App\Http\Controllers\Api\SupportController;
 use App\Http\Controllers\Api\Platform\SupportController as PlatformSupportController;
@@ -79,16 +81,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware(['rehab', 'secured'])->group(function () {
         Route::get('dashboard', DashboardController::class);
         Route::get('attendance', [\App\Http\Controllers\Api\AttendanceController::class, 'index']);
+        Route::get('attendance/pdf', [PdfReportController::class, 'attendance']);
         Route::post('attendance', [\App\Http\Controllers\Api\AttendanceController::class, 'store']);
         Route::put('attendance/{id}', [\App\Http\Controllers\Api\AttendanceController::class, 'update'])->whereNumber('id');
         Route::get('clean-dates', [\App\Http\Controllers\Api\CleanDateController::class, 'index']);
         Route::post('clean-dates/relapse', [\App\Http\Controllers\Api\CleanDateController::class, 'relapse']);
         Route::get('credit-expenses', [\App\Http\Controllers\Api\CreditExpenseController::class, 'index']);
+        Route::get('credit-expenses/pdf', [PdfReportController::class, 'creditExpenses'])->middleware('permission:expenses.view|expenses.manage');
         Route::post('credit-expenses', [\App\Http\Controllers\Api\CreditExpenseController::class, 'store']);
         Route::get('branding/{kind}', [SettingsController::class, 'image'])->whereIn('kind', ['logo', 'watermark']);
 
         // Patients (Patient Registration menu)
         Route::get('patients/options', [PatientController::class, 'options'])->middleware('permission:patients.view|patients.manage');
+        Route::get('patients/pdf', [PdfReportController::class, 'patients'])->middleware('permission:patients.view|patients.manage');
         Route::get('patients', [PatientController::class, 'index'])->middleware('permission:patients.view|patients.manage');
         Route::post('patients', [PatientController::class, 'store'])->middleware('permission:patients.manage');
         Route::get('admissions', [PatientController::class, 'admissions'])->middleware('permission:patients.view');
@@ -119,6 +124,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Expenses
         Route::get('expenses', [ExpenseController::class, 'index'])->middleware('permission:expenses.view|expenses.manage');
+        Route::get('expenses/pdf', [PdfReportController::class, 'expenses'])->middleware(['permission:expenses.view|expenses.manage', 'throttle:30,1']);
         Route::get('expenses/export', [ExpenseController::class, 'export'])->middleware(['permission:expenses.view|expenses.manage', 'throttle:30,1']);
         Route::post('expenses', [ExpenseController::class, 'store'])->middleware(['permission:expenses.manage', 'throttle:60,1']);
         Route::post('expenses/categories', [ExpenseController::class, 'storeCategory'])->middleware('permission:expenses.manage');
@@ -136,6 +142,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('staff/{id}/photo', [DocumentController::class, 'staffPhotoUpload'])->whereNumber('id')->middleware(['permission:staff.manage', 'throttle:30,1']);
         Route::delete('staff/{id}/photo', [DocumentController::class, 'staffPhotoDelete'])->whereNumber('id')->middleware('permission:staff.manage');
 
+        // Shareholders (optional investment & monthly profit sharing under Staff)
+        Route::get('shareholders', [ShareholderController::class, 'index'])->middleware('permission:staff.manage');
+        Route::get('shareholders/pdf', [PdfReportController::class, 'shareholders'])->middleware('permission:staff.manage');
+        Route::put('shareholders/settings', [ShareholderController::class, 'updateSettings'])->middleware('permission:staff.manage');
+        Route::post('shareholders', [ShareholderController::class, 'store'])->middleware('permission:staff.manage');
+        Route::put('shareholders/{id}', [ShareholderController::class, 'update'])->whereNumber('id')->middleware('permission:staff.manage');
+        Route::delete('shareholders/{id}', [ShareholderController::class, 'destroy'])->whereNumber('id')->middleware('permission:staff.manage');
+
         // Roles
         Route::get('roles', [RoleController::class, 'index'])->middleware('permission:roles.manage|staff.manage');
         Route::post('roles', [RoleController::class, 'store'])->middleware('permission:roles.manage');
@@ -151,6 +165,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('settings/{kind}', [SettingsController::class, 'deleteImage'])->whereIn('kind', ['logo', 'watermark'])->middleware('permission:settings.manage');
 
         Route::get('audit-logs', [AuditLogController::class, 'index'])->middleware('permission:audit.view');
+        Route::get('audit-logs/pdf', [PdfReportController::class, 'auditLogs'])->middleware('permission:audit.view');
 
         // Help center: every signed-in staff member can raise tickets (staff see their own, Rehab Admin sees all).
         Route::get('support/options', [SupportController::class, 'options']);

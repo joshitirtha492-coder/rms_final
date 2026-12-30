@@ -12,6 +12,7 @@
         </div>
         <Button type="submit" label="View" icon="pi pi-eye" :loading="loading" />
         <Button type="button" label="Download CSV" icon="pi pi-download" outlined :disabled="!data" @click="download" />
+        <PdfExportButton endpoint="/expenses/pdf" title="Cash Expenses" filename="cash-expenses" size="normal" />
       </form>
     </div>
 
@@ -118,6 +119,7 @@
 </template>
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import Button from 'primevue/button'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'

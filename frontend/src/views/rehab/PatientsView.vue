@@ -7,7 +7,7 @@
       </div>
       <div class="flex flex-wrap gap-2">
         <Button label="Export Excel (CSV)" icon="pi pi-file-excel" severity="success" outlined :disabled="!rows.length" @click="exportCsv" />
-        <Button label="Download PDF" icon="pi pi-file-pdf" severity="secondary" outlined :disabled="!rows.length" @click="printPdf" />
+        <PdfExportButton endpoint="/patients/pdf" title="Patient Records" filename="patient-records" size="normal" />
         <router-link to="/patients/returning"><Button label="Returning patient" icon="pi pi-replay" severity="secondary" outlined /></router-link>
         <router-link v-if="auth.can('patients.manage')" to="/patients/new"><Button label="Register patient" icon="pi pi-user-plus" /></router-link>
       </div>
@@ -119,6 +119,7 @@ import InputIcon from 'primevue/inputicon'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import EmptyState from '@/components/EmptyState.vue'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import http from '@/api/http'
 import { useAuth } from '@/stores/auth'
 import { adToBs, date, label, initials } from '@/utils/format'

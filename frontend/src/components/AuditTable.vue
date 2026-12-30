@@ -1,6 +1,9 @@
 <template>
   <div class="card">
-    <div class="p-4 border-b border-slate-100"><IconField><InputIcon class="pi pi-search" /><InputText v-model="q" placeholder="Search activity" @input="debounced" /></IconField></div>
+    <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <IconField><InputIcon class="pi pi-search" /><InputText v-model="q" placeholder="Search activity" @input="debounced" /></IconField>
+      <PdfExportButton v-if="!showRehab" endpoint="/audit-logs/pdf" title="Audit Logbook" filename="audit-log" />
+    </div>
     <DataTable :value="rows" :loading="loading" lazy paginator :rows="meta.per_page || 15" :totalRecords="meta.total || 0" @page="(e) => load(e.page + 1)" rowHover>
       <template #empty><EmptyState icon="pi-history" title="No activity yet" /></template>
       <Column header="When" style="width: 170px"><template #body="{ data }"><span class="text-sm text-slate-600">{{ dateTime(data.created_at) }}</span></template></Column>
@@ -21,6 +24,7 @@ import InputText from 'primevue/inputtext'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import EmptyState from '@/components/EmptyState.vue'
+import PdfExportButton from '@/components/PdfExportButton.vue'
 import http from '@/api/http'
 import { dateTime, label } from '@/utils/format'
 const props = defineProps({ endpoint: String, showRehab: Boolean })
